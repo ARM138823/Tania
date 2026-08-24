@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎀 موزیک پلیر خفن</title>
+
+    <!-- ====== Fonts & Icons ====== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* ============================================================
+                   RESET & BASE
+                   ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 30% 20%, #3b1a4b 0%, #1a0b24 70%, #0d0514 100%);
+            padding: 20px;
+            overflow: hidden;
+            /* حباب‌های پس‌زمینه */;
+        }
+
+        /* ====== حباب‌های متحرک ====== */
+        .bubbles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bubble {
+            position: absolute;
+            bottom: -80px;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: rise linear infinite;
+        }
+        .bubble:nth-child(1) {
+            width: 40px;
+            height: 40px;
+            left: 5%;
+            background: radial-gradient(circle at 30% 30%, #f9a8d4, #c084fc);
+            animation-duration: 14s;
+            animation-delay: 0s;
+        }
+        .bubble:nth-child(2) {
+            width: 70px;
+            height: 70px;
+            left: 20%;
+            background: radial-gradient(circle at 30% 30%, #c084fc, #a78bfa);
+            animation-duration: 18s;
+            animation-delay: 2s;
+        }
+        .bubble:nth-child(3) {
+            width: 30px;
+            height: 30px;
+            left: 40%;
+            background: radial-gradient(circle at 30% 30%, #f9a8d4, #f472b6);
+            animation-duration: 12s;
+            animation-delay: 4s;
+        }
+        .bubble:nth-child(4) {
+            width: 90px;
+            height: 90px;
+            left: 60%;
+            background: radial-gradient(circle at 30% 30%, #c084fc, #8b5cf6);
+            animation-duration: 22s;
+            animation-delay: 1s;
+        }
+        .bubble:nth-child(5) {
+            width: 50px;
+            height: 50px;
+            left: 78%;
+            background: radial-gradient(circle at 30% 30%, #f472b6, #ec4899);
+            animation-duration: 16s;
+            animation-delay: 3s;
+        }
+        .bubble:nth-child(6) {
+            width: 60px;
+            height: 60px;
+            left: 92%;
+            background: radial-gradient(circle at 30% 30%, #a78bfa, #7c3aed);
+            animation-duration: 20s;
+            animation-delay: 5s;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(0.8) rotate(0deg);
+                opacity: 0.1;
+            }
+            50% {
+                opacity: 0.25;
+            }
+            100% {
+                transform: translateY(-120vh) scale(1.4) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================================
+                   CARD (پلیر اصلی)
+                   ============================================================ */
+        .player-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border-radius: 56px;
+            padding: 30px 28px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow:
+                0 40px 80px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+                0 0 60px rgba(192, 132, 252, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        /* ====== هدر ====== */
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+        .player-header .title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f0e7ff;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 12px rgba(192, 132, 252, 0.3);
+        }
+        .player-header .title i {
+            font-size: 24px;
+            background: linear-gradient(135deg, #f9a8d4, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .player-header .actions {
+            display: flex;
+            gap: 10px;
+        }
+        .player-header .actions button {
+            background: rgba(255, 255, 255, 0.07);
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            color: #d4c4f0;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .player-header .actions button:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            transform: scale(1.08);
+            box-shadow: 0 0 24px rgba(192, 132, 252, 0.25);
+        }
+        .player-header .actions button.active-btn {
+            background: linear-gradient(135deg, rgba(249, 168, 212, 0.25), rgba(192, 132, 252, 0.25));
+            color: #f0e7ff;
+            border-color: rgba(192, 132, 252, 0.3);
+        }
+
+        /* ====== کاور ====== */
+        .cover-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            padding: 6px;
+            background: conic-gradient(from 0deg, #f9a8d4, #c084fc, #8b5cf6, #c084fc, #f9a8d4);
+            animation: spinBorder 12s linear infinite;
+            box-shadow: 0 0 60px rgba(192, 132, 252, 0.3);
+        }
+        .cover-wrapper .cover-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2d1b3d, #1a0f2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            transition: all 0.5s ease;
+            border: 3px solid rgba(20, 10, 30, 0.6);
+        }
+        .cover-wrapper .cover-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .cover-wrapper .cover-inner .fallback-icon {
+            font-size: 72px;
+            opacity: 0.7;
+            filter: drop-shadow(0 0 20px rgba(192, 132, 252, 0.2));
+        }
+
+        @keyframes spinBorder {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* حلقه‌ی نورانی دور کاور */
+        .cover-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(249, 168, 212, 0.2), transparent 70%);
+            z-index: -1;
+            filter: blur(20px);
+            animation: glowPulse 3s ease-in-out infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% {
+                opacity: 0.5;
+                transform: scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        /* ====== اطلاعات آهنگ ====== */
+        .song-info {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .song-info .name {
+            font-size: 22px;
+            font-weight: 900;
+            color: #f5edff;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 16px rgba(192, 132, 252, 0.2);
+            transition: all 0.3s ease;
+        }
+        .song-info .artist {
+            font-size: 15px;
+            font-weight: 400;
+            color: #b8a5d9;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ====== پروگرس بار ====== */
+        .progress-section {
+            margin-bottom: 16px;
+        }
+        .progress-bar {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.10);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: height 0.15s ease;
+            overflow: visible;
+        }
+        .progress-bar:hover {
+            height: 8px;
+        }
+        .progress-bar .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #f9a8d4, #c084fc, #8b5cf6);
+            box-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+            position: relative;
+            transition: width 0.08s linear;
+        }
+        .progress-bar .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: -5px;
+            top: -5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #f9a8d4, #8b5cf6);
+            box-shadow: 0 0 24px rgba(192, 132, 252, 0.5);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            transform: scale(0.6);
+        }
+        .progress-bar:hover .progress-fill::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9580b5;
+            margin-top: 6px;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+
+        /* ====== کنترل‌ها ====== */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin: 14px 0 16px;
+        }
+        .controls button {
+            background: none;
+            border: none;
+            color: #d4c4f0;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .controls button:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+            transform: scale(1.06);
+            box-shadow: 0 0 30px rgba(192, 132, 252, 0.15);
+        }
+        .controls button:active {
+            transform: scale(0.92);
+        }
+        .controls .play-btn {
+            width: 64px;
+            height: 64px;
+            font-size: 30px;
+            background: linear-gradient(135deg, #f9a8d4, #c084fc);
+            color: #1a0b24;
+            border: none;
+            box-shadow: 0 8px 32px rgba(192, 132, 252, 0.3);
+        }
+        .controls .play-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 48px rgba(192, 132, 252, 0.5);
+            background: linear-gradient(135deg, #fbc4d8, #cfa2ff);
+        }
+        .controls .play-btn:active {
+            transform: scale(0.92);
+        }
+        .controls .play-btn.playing {
+            background: linear-gradient(135deg, #c084fc, #8b5cf6);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+        }
+
+        /* ====== ردیف پایین ====== */
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            gap: 12px;
+        }
+        .bottom-row .volume-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        .bottom-row .volume-wrap i {
+            color: #b8a5d9;
+            font-size: 16px;
+            width: 20px;
+        }
+        .bottom-row .volume-wrap input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 4px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.10);
+            outline: none;
+            transition: height 0.15s ease;
+        }
+        .bottom-row .volume-wrap input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #f9a8d4, #8b5cf6);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        .bottom-row .volume-wrap input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #f9a8d4, #8b5cf6);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .bottom-row .mode-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .bottom-row .mode-btns button {
+            background: none;
+            border: none;
+            color: #9580b5;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .bottom-row .mode-btns button:hover {
+            color: #d4c4f0;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .bottom-row .mode-btns button.active-mode {
+            color: #f9a8d4;
+            border-color: rgba(249, 168, 212, 0.2);
+            background: rgba(249, 168, 212, 0.08);
+            box-shadow: 0 0 20px rgba(249, 168, 212, 0.05);
+        }
+
+        /* ====== دکمه دانلود ====== */
+        .download-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #b8a5d9;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .download-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f0e7ff;
+            border-color: rgba(192, 132, 252, 0.15);
+        }
+
+        /* ====== لیست آهنگ‌ها ====== */
+        .playlist-toggle {
+            margin-top: 16px;
+            text-align: center;
+        }
+        .playlist-toggle button {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #b8a5d9;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .playlist-toggle button:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f0e7ff;
+            border-color: rgba(192, 132, 252, 0.15);
+        }
+        .playlist-toggle button i {
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+        .playlist-toggle button.open i {
+            transform: rotate(180deg);
+        }
+
+        .playlist {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .playlist.open {
+            max-height: 380px;
+            opacity: 1;
+            margin-top: 14px;
+        }
+        .playlist-inner {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 28px;
+            padding: 10px 6px 10px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            max-height: 340px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(192, 132, 252, 0.2) transparent;
+        }
+        .playlist-inner::-webkit-scrollbar {
+            width: 4px;
+        }
+        .playlist-inner::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .playlist-inner::-webkit-scrollbar-thumb {
+            background: rgba(192, 132, 252, 0.25);
+            border-radius: 12px;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px 10px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            margin-bottom: 2px;
+        }
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.04);
+        }
+        .playlist-item.active {
+            background: linear-gradient(135deg, rgba(249, 168, 212, 0.10), rgba(192, 132, 252, 0.10));
+            border-color: rgba(192, 132, 252, 0.15);
+        }
+        .playlist-item .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        .playlist-item .info .index {
+            font-size: 13px;
+            font-weight: 300;
+            color: #6a5a80;
+            width: 24px;
+            text-align: center;
+        }
+        .playlist-item .info .text {
+            flex: 1;
+            min-width: 0;
+        }
+        .playlist-item .info .text .p-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e8ddf5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .playlist-item .info .text .p-artist {
+            font-size: 12px;
+            color: #8a7a9f;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .playlist-item .status {
+            font-size: 14px;
+            color: #6a5a80;
+            width: 28px;
+            text-align: center;
+        }
+        .playlist-item.active .status {
+            color: #c084fc;
+        }
+        .playlist-item .remove-btn {
+            background: none;
+            border: none;
+            color: #5a4a6f;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            opacity: 0;
+        }
+        .playlist-item:hover .remove-btn {
+            opacity: 1;
+        }
+        .playlist-item .remove-btn:hover {
+            color: #f472b6;
+            background: rgba(244, 114, 182, 0.1);
+        }
+        /* دکمه دانلود در لیست */
+        .playlist-item .download-item-btn {
+            background: none;
+            border: none;
+            color: #5a4a6f;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            opacity: 0;
+        }
+        .playlist-item:hover .download-item-btn {
+            opacity: 1;
+        }
+        .playlist-item .download-item-btn:hover {
+            color: #c084fc;
+            background: rgba(192, 132, 252, 0.1);
+        }
+
+        /* ====== دکمه آپلود ====== */
+        .upload-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-top: 6px;
+            border: 2px dashed rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: rgba(192, 132, 252, 0.2);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .upload-area label {
+            color: #b8a5d9;
+            font-size: 14px;
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .upload-area label i {
+            font-size: 18px;
+            color: #c084fc;
+        }
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        /* ====== پاسخگو ====== */
+        @media (max-width: 520px) {
+            .player-card {
+                padding: 22px 18px 18px;
+                border-radius: 40px;
+            }
+            .cover-wrapper {
+                width: 160px;
+                height: 160px;
+            }
+            .cover-wrapper .cover-inner .fallback-icon {
+                font-size: 56px;
+            }
+            .song-info .name {
+                font-size: 18px;
+            }
+            .controls .play-btn {
+                width: 54px;
+                height: 54px;
+                font-size: 24px;
+            }
+            .controls button {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            .bottom-row .volume-wrap i {
+                display: none;
+            }
+        }
+        @media (max-width: 400px) {
+            .cover-wrapper {
+                width: 130px;
+                height: 130px;
+            }
+            .player-card {
+                padding: 16px 12px 14px;
+                border-radius: 32px;
+            }
+            .controls {
+                gap: 10px;
+            }
+            .controls .play-btn {
+                width: 46px;
+                height: 46px;
+                font-size: 20px;
+            }
+        }
+
+        /* ====== حالت خالی ====== */
+        .empty-state {
+            text-align: center;
+            padding: 20px 10px;
+            color: #8a7a9f;
+        }
+        .empty-state i {
+            font-size: 40px;
+            margin-bottom: 8px;
+            opacity: 0.4;
+        }
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ====== انیمیشن‌های اضافه ====== */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .player-card {
+            animation: fadeSlideUp 0.7s ease both;
+        }
+
+        /* ====== Toast ====== */
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 15, 45, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 14px 28px;
+            border-radius: 40px;
+            color: #f0e7ff;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            z-index: 9999;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            max-width: 90%;
+            text-align: center;
+            transition: opacity 0.4s ease;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== حباب‌ها ====== -->
+    <div class="bubbles" aria-hidden="true">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <!-- ============================================================
+    پلیر اصلی
+    ============================================================ -->
+    <div class="player-card" role="main" aria-label="پخش‌کننده موسیقی">
+
+        <!-- ====== هدر ====== -->
+        <div class="player-header">
+            <div class="title">
+                <i class="fas fa-music"></i>
+                <span>موزیک‌پلیر</span>
+            </div>
+            <div class="actions">
+                <button id="shuffleBtn" aria-label="تصادفی" title="تصادفی">
+                    <i class="fas fa-random"></i>
+                </button>
+                <button id="repeatBtn" aria-label="تکرار" title="تکرار">
+                    <i class="fas fa-repeat"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ====== کاور ====== -->
+        <div class="cover-wrapper">
+            <div class="cover-inner" id="coverInner">
+                <span class="fallback-icon" id="coverIcon">🎵</span>
+            </div>
+        </div>
+
+        <!-- ====== اطلاعات آهنگ ====== -->
+        <div class="song-info">
+            <div class="name" id="songName">آهنگی انتخاب نشده</div>
+            <div class="artist" id="songArtist">🎀 لطفاً یک آهنگ اضافه کن</div>
+        </div>
+
+        <!-- ====== پروگرس بار ====== -->
+        <div class="progress-section">
+            <div class="progress-bar" id="progressBar" role="slider" aria-label="پیشرفت آهنگ" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+            <div class="time-row">
+                <span id="currentTime">00:00</span>
+                <span id="totalTime">00:00</span>
+            </div>
+        </div>
+
+        <!-- ====== کنترل‌ها ====== -->
+        <div class="controls">
+            <button id="prevBtn" aria-label="قبلی">
+                <i class="fas fa-step-backward"></i>
+            </button>
+            <button class="play-btn" id="playBtn" aria-label="پخش/مکث">
+                <i class="fas fa-play" id="playIcon"></i>
+            </button>
+            <button id="nextBtn" aria-label="بعدی">
+                <i class="fas fa-step-forward"></i>
+            </button>
+        </div>
+
+        <!-- ====== ردیف پایین ====== -->
+        <div class="bottom-row">
+            <div class="volume-wrap">
+                <i class="fas fa-volume-down"></i>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="بلندی صدا" />
+            </div>
+            <div class="mode-btns">
+                <button id="repeatModeBtn" class="active-mode" aria-label="حالت تکرار">
+                    <i class="fas fa-repeat"></i>
+                </button>
+                <!-- دکمه دانلود آهنگ فعلی -->
+                <button class="download-btn" id="downloadCurrentBtn">
+                    <i class="fas fa-download"></i>
+                    <span>دانلود</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ====== دکمه لیست ====== -->
+        <div class="playlist-toggle">
+            <button id="playlistToggleBtn">
+                <i class="fas fa-list-ul"></i>
+                <span>لیست آهنگ‌ها</span>
+                <i class="fas fa-chevron-down" id="playlistChevron"></i>
+            </button>
+        </div>
+
+        <!-- ====== لیست ====== -->
+        <div class="playlist" id="playlist">
+            <div class="playlist-inner" id="playlistInner">
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-heart"></i>
+                    <p>هنوز آهنگی اضافه نشده 🎀<br /><span style="font-size:12px;color:#6a5a80;">روی دکمه‌ی آپلود کلیک کن</span></p>
+                </div>
+            </div>
+            <div class="upload-area">
+                <label for="fileInput">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>آپلود آهنگ (MP3)</span>
+                </label>
+                <input type="file" id="fileInput" accept=".mp3,.m4a,.wav,.aac,.ogg" multiple />
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            //  آهنگ‌های شما
+            // ============================================================
+            const MY_SONGS = [{
+                id: 's1',
+                name: '🎵  آهنگ اول',
+                artist: '🎤  کاربر',
+                url: 'https://cdn.imgurl.ir/uploads/w449879_2026082422221741a98ea1b6.mp3',
+                cover: '🎶'
+            }, {
+                id: 's2',
+                name: '🎵  آهنگ دوم',
+                artist: '🎤  کاربر',
+                url: 'https://cdn.imgurl.ir/uploads/f43500_2026082422221870ade902a6.mp3',
+                cover: '🎶'
+            }];
+
+            // ============================================================
+            //  STATE
+            // ============================================================
+            let songs = [];
+            let currentIndex = 0;
+            let isPlaying = false;
+            let isShuffled = false;
+            let repeatMode = 'all';
+            let volume = 0.8;
+            let isDragging = false;
+
+            // ============================================================
+            //  DOM REFS
+            // ============================================================
+            const audio = new Audio();
+
+            const coverInner = document.getElementById('coverInner');
+            const coverIcon = document.getElementById('coverIcon');
+            const songName = document.getElementById('songName');
+            const songArtist = document.getElementById('songArtist');
+            const progressFill = document.getElementById('progressFill');
+            const progressBar = document.getElementById('progressBar');
+            const currentTimeEl = document.getElementById('currentTime');
+            const totalTimeEl = document.getElementById('totalTime');
+            const playBtn = document.getElementById('playBtn');
+            const playIcon = document.getElementById('playIcon');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const shuffleBtn = document.getElementById('shuffleBtn');
+            const repeatBtn = document.getElementById('repeatBtn');
+            const repeatModeBtn = document.getElementById('repeatModeBtn');
+            const playlistToggleBtn = document.getElementById('playlistToggleBtn');
+            const playlistChevron = document.getElementById('playlistChevron');
+            const playlist = document.getElementById('playlist');
+            const playlistInner = document.getElementById('playlistInner');
+            const emptyState = document.getElementById('emptyState');
+            const fileInput = document.getElementById('fileInput');
+            const downloadCurrentBtn = document.getElementById('downloadCurrentBtn');
+
+            // ============================================================
+            //  UTILITY
+            // ============================================================
+            function formatTime(seconds) {
+                if (!seconds || isNaN(seconds)) return '00:00';
+                const m = Math.floor(seconds / 60);
+                const s = Math.floor(seconds % 60);
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function getRandomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function showToast(msg) {
+                const old = document.querySelector('.toast-msg');
+                if (old) old.remove();
+                const div = document.createElement('div');
+                div.className = 'toast-msg';
+                div.textContent = msg;
+                document.body.appendChild(div);
+                setTimeout(() => {
+                    div.style.opacity = '0';
+                    setTimeout(() => div.remove(), 500);
+                }, 3000);
+            }
+
+            // ============================================================
+            //  DOWNLOAD FUNCTION
+            // ============================================================
+            function downloadSong(url, filename) {
+                if (!url) {
+                    showToast('⚠️  هیچ آهنگی برای دانلود وجود ندارد');
+                    return;
+                }
+                // برای لینک‌های مستقیم از fetch استفاده می‌کنیم تا فایل رو دریافت و دانلود کنیم
+                fetch(url)
+                    .then(res => {
+                        if (!res.ok) throw new Error('Network response was not ok');
+                        return res.blob();
+                    })
+                    .then(blob => {
+                        const link = document.createElement('a');
+                        link.href = URL.createObjectURL(blob);
+                        link.download = filename || 'song.mp3';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(link.href);
+                        showToast('✅  دانلود شروع شد!');
+                    })
+                    .catch(err => {
+                        console.error('Download error:', err);
+                        showToast('❌  خطا در دانلود. لطفاً بعداً امتحان کنید.');
+                    });
+            }
+
+            // ============================================================
+            //  AUDIO EVENTS
+            // ============================================================
+            audio.addEventListener('timeupdate', () => {
+                if (!isDragging && audio.duration) {
+                    const pct = (audio.currentTime / audio.duration) * 100;
+                    progressFill.style.width = pct + '%';
+                    progressBar.setAttribute('aria-valuenow', Math.round(pct));
+                    currentTimeEl.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            audio.addEventListener('loadedmetadata', () => {
+                totalTimeEl.textContent = formatTime(audio.duration);
+                if (audio.duration) {
+                    progressBar.setAttribute('aria-valuemax', Math.round(audio.duration));
+                }
+            });
+
+            audio.addEventListener('ended', () => {
+                if (repeatMode === 'one') {
+                    audio.currentTime = 0;
+                    audio.play();
+                } else {
+                    nextSong();
+                }
+            });
+
+            audio.addEventListener('error', (e) => {
+                console.warn('خطا در بارگذاری آهنگ:', e);
+                if (songs.length > 1) {
+                    nextSong();
+                } else {
+                    isPlaying = false;
+                    playIcon.className = 'fas fa-play';
+                    playBtn.classList.remove('playing');
+                }
+            });
+
+            // ============================================================
+            //  CORE FUNCTIONS
+            // ============================================================
+            function loadSong(index) {
+                if (!songs.length || index < 0 || index >= songs.length) {
+                    songName.textContent = '🎀  آهنگی وجود ندارد';
+                    songArtist.textContent = 'لطفاً آهنگ اضافه کن';
+                    coverIcon.textContent = '🎵';
+                    progressFill.style.width = '0%';
+                    currentTimeEl.textContent = '00:00';
+                    totalTimeEl.textContent = '00:00';
+                    audio.src = '';
+                    return;
+                }
+
+                const song = songs[index];
+                currentIndex = index;
+                songName.textContent = song.name || 'بی‌نام';
+                songArtist.textContent = song.artist || 'ناشناس';
+                coverIcon.textContent = song.cover || '🎵';
+
+                if (song.url) {
+                    audio.src = song.url;
+                    audio.load();
+                } else {
+                    audio.src = '';
+                    totalTimeEl.textContent = '00:00';
+                }
+
+                renderPlaylist();
+                updateActiveItem();
+            }
+
+            function playSong() {
+                if (!songs.length) {
+                    showToast('🎀  اول یه آهنگ اضافه کن!');
+                    return;
+                }
+                if (!audio.src) {
+                    loadSong(currentIndex);
+                }
+                audio.play().catch((err) => {
+                    console.warn('پخش خودکار ممکن نیست:', err);
+                });
+                isPlaying = true;
+                playIcon.className = 'fas fa-pause';
+                playBtn.classList.add('playing');
+            }
+
+            function pauseSong() {
+                audio.pause();
+                isPlaying = false;
+                playIcon.className = 'fas fa-play';
+                playBtn.classList.remove('playing');
+            }
+
+            function togglePlay() {
+                if (isPlaying) {
+                    pauseSong();
+                } else {
+                    playSong();
+                }
+            }
+
+            function nextSong() {
+                if (!songs.length) return;
+                let nextIdx;
+                if (isShuffled) {
+                    let newIdx;
+                    do {
+                        newIdx = getRandomInt(0, songs.length - 1);
+                    } while (newIdx === currentIndex && songs.length > 1);
+                    nextIdx = newIdx;
+                } else {
+                    nextIdx = (currentIndex + 1) % songs.length;
+                }
+                loadSong(nextIdx);
+                if (isPlaying) {
+                    audio.play().catch(() => {});
+                }
+            }
+
+            function prevSong() {
+                if (!songs.length) return;
+                if (audio.currentTime > 3) {
+                    audio.currentTime = 0;
+                    return;
+                }
+                let prevIdx;
+                if (isShuffled) {
+                    let newIdx;
+                    do {
+                        newIdx = getRandomInt(0, songs.length - 1);
+                    } while (newIdx === currentIndex && songs.length > 1);
+                    prevIdx = newIdx;
+                } else {
+                    prevIdx = (currentIndex - 1 + songs.length) % songs.length;
+                }
+                loadSong(prevIdx);
+                if (isPlaying) {
+                    audio.play().catch(() => {});
+                }
+            }
+
+            function addSongs(newSongs) {
+                if (!newSongs || !newSongs.length) return;
+                const startIdx = songs.length;
+                songs = songs.concat(newSongs);
+                if (songs.length === newSongs.length) {
+                    currentIndex = 0;
+                    loadSong(0);
+                } else {
+                    renderPlaylist();
+                    if (!audio.src) {
+                        loadSong(startIdx);
+                    }
+                }
+                if (emptyState) emptyState.style.display = 'none';
+                renderPlaylist();
+            }
+
+            function removeSong(index) {
+                if (index < 0 || index >= songs.length) return;
+                const wasPlaying = isPlaying;
+                const wasCurrent = index === currentIndex;
+
+                songs.splice(index, 1);
+                if (!songs.length) {
+                    audio.src = '';
+                    isPlaying = false;
+                    playIcon.className = 'fas fa-play';
+                    playBtn.classList.remove('playing');
+                    songName.textContent = '🎀  لیست خالی است';
+                    songArtist.textContent = 'آهنگ جدید اضافه کن';
+                    coverIcon.textContent = '🎵';
+                    progressFill.style.width = '0%';
+                    currentTimeEl.textContent = '00:00';
+                    totalTimeEl.textContent = '00:00';
+                    emptyState.style.display = 'block';
+                    renderPlaylist();
+                    return;
+                }
+
+                if (wasCurrent) {
+                    const newIdx = Math.min(index, songs.length - 1);
+                    loadSong(newIdx);
+                    if (wasPlaying) {
+                        audio.play().catch(() => {});
+                    }
+                } else if (index < currentIndex) {
+                    currentIndex--;
+                    renderPlaylist();
+                } else {
+                    renderPlaylist();
+                }
+                updateActiveItem();
+            }
+
+            // ============================================================
+            //  RENDER PLAYLIST
+            // ============================================================
+            function renderPlaylist() {
+                if (!playlistInner) return;
+                const children = playlistInner.children;
+                for (let i = children.length - 1; i >= 0; i--) {
+                    if (children[i].id !== 'emptyState') {
+                        children[i].remove();
+                    }
+                }
+
+                if (!songs.length) {
+                    if (emptyState) emptyState.style.display = 'block';
+                    return;
+                }
+                if (emptyState) emptyState.style.display = 'none';
+
+                songs.forEach((song, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'playlist-item' + (idx === currentIndex ? ' active' : '');
+                    item.dataset.index = idx;
+
+                    const isActive = idx === currentIndex;
+                    item.innerHTML = `
+                                <div class="info">
+                                    <span class="index">${idx + 1}</span>
+                                    <div class="text">
+                                        <div class="p-name">${song.name || 'بی‌نام'}</div>
+                                        <div class="p-artist">${song.artist || 'ناشناس'}</div>
+                                    </div>
+                                </div>
+                                <div class="status">${isActive ? '🎵' : ''}</div>
+                                <button class="download-item-btn" data-idx="${idx}" aria-label="دانلود آهنگ">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="remove-btn" aria-label="حذف آهنگ" data-idx="${idx}">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            `;
+
+                    item.addEventListener('click', (e) => {
+                        if (e.target.closest('.remove-btn')) return;
+                        if (e.target.closest('.download-item-btn')) return;
+                        const i = parseInt(item.dataset.index);
+                        if (i === currentIndex && isPlaying) {
+                            pauseSong();
+                        } else {
+                            loadSong(i);
+                            if (isPlaying) {
+                                audio.play().catch(() => {});
+                            } else {
+                                playSong();
+                            }
+                        }
+                    });
+
+                    const removeBtn = item.querySelector('.remove-btn');
+                    removeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const i = parseInt(removeBtn.dataset.idx);
+                        removeSong(i);
+                    });
+
+                    const downloadBtn = item.querySelector('.download-item-btn');
+                    downloadBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const i = parseInt(downloadBtn.dataset.idx);
+                        const s = songs[i];
+                        if (s && s.url) {
+                            const filename = (s.name || 'song') + '.mp3';
+                            downloadSong(s.url, filename);
+                        } else {
+                            showToast('⚠️  لینک این آهنگ موجود نیست');
+                        }
+                    });
+
+                    playlistInner.appendChild(item);
+                });
+                updateActiveItem();
+            }
+
+            function updateActiveItem() {
+                const items = playlistInner.querySelectorAll('.playlist-item');
+                items.forEach((el, idx) => {
+                    const isActive = idx === currentIndex;
+                    el.classList.toggle('active', isActive);
+                    const status = el.querySelector('.status');
+                    if (status) {
+                        status.textContent = isActive ? '🎵' : '';
+                    }
+                });
+            }
+
+            // ============================================================
+            //  EVENT LISTENERS
+            // ============================================================
+
+            playBtn.addEventListener('click', togglePlay);
+            prevBtn.addEventListener('click', prevSong);
+            nextBtn.addEventListener('click', nextSong);
+
+            progressBar.addEventListener('mousedown', (e) => {
+                if (!audio.duration) return;
+                isDragging = true;
+                updateProgressFromMouse(e);
+                const onMove = (ev) => updateProgressFromMouse(ev);
+                const onUp = () => {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                    if (audio.duration) {
+                        audio.currentTime = (parseFloat(progressFill.style.width) / 100) * audio.duration;
+                    }
+                };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+
+            function updateProgressFromMouse(e) {
+                const rect = progressBar.getBoundingClientRect();
+                let x = (e.clientX - rect.left) / rect.width;
+                x = Math.max(0, Math.min(1, x));
+                progressFill.style.width = (x * 100) + '%';
+                progressBar.setAttribute('aria-valuenow', Math.round(x * 100));
+                if (audio.duration) {
+                    const time = x * audio.duration;
+                    currentTimeEl.textContent = formatTime(time);
+                }
+            }
+
+            volumeSlider.addEventListener('input', () => {
+                volume = parseFloat(volumeSlider.value);
+                audio.volume = volume;
+            });
+            audio.volume = volume;
+
+            shuffleBtn.addEventListener('click', () => {
+                isShuffled = !isShuffled;
+                shuffleBtn.classList.toggle('active-mode', isShuffled);
+                shuffleBtn.style.color = isShuffled ? '#f9a8d4' : '';
+                showToast(isShuffled ? '🔀  تصادفی فعال شد' : '🔁  تصادفی غیرفعال شد');
+            });
+
+            function cycleRepeat() {
+                const modes = ['all', 'one', 'none'];
+                let idx = modes.indexOf(repeatMode);
+                idx = (idx + 1) % modes.length;
+                repeatMode = modes[idx];
+                updateRepeatUI();
+                const labels = {
+                    'all': '🔁  تکرار همه',
+                    'one': '🔂  تکرار یک آهنگ',
+                    'none': '➡️  بدون تکرار'
+                };
+                showToast(labels[repeatMode]);
+            }
+
+            function updateRepeatUI() {
+                const icons = {
+                    'all': 'fa-repeat',
+                    'one': 'fa-repeat-1',
+                    'none': 'fa-repeat'
+                };
+                const icon = icons[repeatMode] || 'fa-repeat';
+                repeatModeBtn.querySelector('i').className = 'fas ' + icon;
+                repeatModeBtn.classList.toggle('active-mode', repeatMode !== 'none');
+                if (repeatMode === 'one') {
+                    repeatModeBtn.querySelector('i').style.fontWeight = '900';
+                } else {
+                    repeatModeBtn.querySelector('i').style.fontWeight = '';
+                }
+            }
+
+            repeatBtn.addEventListener('click', cycleRepeat);
+            repeatModeBtn.addEventListener('click', cycleRepeat);
+
+            playlistToggleBtn.addEventListener('click', () => {
+                const isOpen = playlist.classList.toggle('open');
+                playlistToggleBtn.classList.toggle('open', isOpen);
+                playlistChevron.style.transform = isOpen ? 'rotate(180deg)' : '';
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const files = e.target.files;
+                if (!files || !files.length) return;
+                const newSongs = [];
+                for (const file of files) {
+                    if (file.type.startsWith('audio/')) {
+                        const url = URL.createObjectURL(file);
+                        const name = file.name.replace(/\.[^.]+$/, '');
+                        newSongs.push({
+                            id: 'upload_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            name: name || 'آهنگ آپلود شده',
+                            artist: '🎤  کاربر',
+                            url: url,
+                            cover: '🎧'
+                        });
+                    } else {
+                        showToast('⚠️  فقط فایل صوتی پشتیبانی می‌شود');
+                    }
+                }
+                if (newSongs.length) {
+                    addSongs(newSongs);
+                    showToast(`✅  ${newSongs.length} آهنگ اضافه شد`);
+                    if (!playlist.classList.contains('open')) {
+                        playlist.classList.add('open');
+                        playlistToggleBtn.classList.add('open');
+                        playlistChevron.style.transform = 'rotate(180deg)';
+                    }
+                }
+                fileInput.value = '';
+            });
+
+            // ---- دکمه دانلود آهنگ فعلی ----
+            downloadCurrentBtn.addEventListener('click', () => {
+                if (!songs.length || !songs[currentIndex]) {
+                    showToast('⚠️  هیچ آهنگی برای دانلود وجود ندارد');
+                    return;
+                }
+                const song = songs[currentIndex];
+                if (song.url) {
+                    const filename = (song.name || 'song') + '.mp3';
+                    downloadSong(song.url, filename);
+                } else {
+                    showToast('⚠️  لینک این آهنگ موجود نیست');
+                }
+            });
+
+            // ---- کیبورد ----
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT') return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlay();
+                }
+                if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    nextSong();
+                }
+                if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    prevSong();
+                }
+            });
+
+            // ============================================================
+            //  INIT
+            // ============================================================
+            function init() {
+                addSongs(MY_SONGS);
+                if (songs.length) {
+                    loadSong(0);
+                }
+                updateRepeatUI();
+                shuffleBtn.classList.toggle('active-mode', isShuffled);
+                shuffleBtn.style.color = isShuffled ? '#f9a8d4' : '';
+                playlist.classList.remove('open');
+                playlistToggleBtn.classList.remove('open');
+                playlistChevron.style.transform = '';
+                if (!songs.length && emptyState) {
+                    emptyState.style.display = 'block';
+                }
+                console.log('🎀  موزیک‌پلیر خفن آماده است!');
+            }
+
+            init();
+
+        })();
+    </script>
+
+</body>
+</html>
